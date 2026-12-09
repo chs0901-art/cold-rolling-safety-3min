@@ -211,5 +211,9 @@ demo/                체험판 HTML 원본 (app.js) 과 만들기 스크립트
 다시 만들기 (`prisma/seed.ts` 의 작업 데이터를 가져옵니다):
 
 ```
-node demo/build.mjs
+node demo/build.mjs            # 체험판 HTML 만
+node demo/build-netlify.mjs    # 체험판 + deploy/netlify 폴더 + zip
 ```
+
+GitHub 저장소를 Netlify 에 연결하면, 맨 위 `netlify.toml` 설정대로 `deploy/netlify` 폴더가 게시됩니다.
+자세한 순서는 `Netlify_배포방법.md` 참고.
