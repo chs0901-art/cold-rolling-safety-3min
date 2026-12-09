@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>냉연 안전 3분 — 관리자 현황판</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'bg': '#F5F6F8', 'surface': '#FFFFFF', 'text': '#111827', 'text-sub': '#4B5563',
+            'border': '#D1D5DB', 'primary': '#1F2A44', 'on-primary': '#FFFFFF', 'primary-pressed': '#111827',
+            'danger': '#C62828', 'on-danger': '#FFFFFF', 'danger-bg': '#FDECEC', 'danger-text': '#8E1B1B',
+            'caution': '#F2B705', 'on-caution': '#111827',
+            'mandatory': '#1565C0', 'on-mandatory': '#FFFFFF', 'mandatory-bg': '#E8F1FC',
+            'safe': '#2E7D32', 'on-safe': '#FFFFFF', 'safe-bg': '#E8F5E9', 'on-safe-bg': '#1B5E20',
+            'disabled': '#E5E7EB', 'on-disabled': '#4B5563',
+          },
+          borderRadius: { 'sm': '4px', 'DEFAULT': '12px', 'md': '12px', 'lg': '16px', 'full': '9999px' },
+          fontFamily: { 'sans': ['"Noto Sans KR"', 'sans-serif'] },
+          fontSize: {
+            'display': ['2rem', { lineHeight: '2.6rem', letterSpacing: '-0.02em', fontWeight: '800' }],
+            'title': ['1.5rem', { lineHeight: '2.025rem', letterSpacing: '-0.02em', fontWeight: '700' }],
+            'heading': ['1.25rem', { lineHeight: '1.75rem', letterSpacing: '-0.02em', fontWeight: '700' }],
+            'body': ['1.125rem', { lineHeight: '1.8rem', letterSpacing: '-0.01em', fontWeight: '400' }],
+            'label': ['1rem', { lineHeight: '1.4rem', letterSpacing: '-0.01em', fontWeight: '600' }],
+            'caption': ['0.9375rem', { lineHeight: '1.3125rem', letterSpacing: '-0.01em', fontWeight: '400' }],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background-color: #F5F6F8; color: #111827;
+      font-family: "Noto Sans KR", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      word-break: keep-all; overflow-wrap: break-word; letter-spacing: -0.01em;
+    }
+    :focus-visible { outline: 3px solid #1F2A44; outline-offset: 2px; }
+    .view { display: none; }
+    .view.active { display: flex; }
+    dialog::backdrop { background: rgba(17, 24, 39, .45); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-bg text-text">
+<div class="min-h-screen max-w-[1280px] mx-auto flex">
+
+  <!-- 사이드바 -->
+  <aside class="w-64 shrink-0 bg-surface border-r border-border flex flex-col justify-between p-4 min-h-screen">
+    <div class="flex flex-col gap-6">
+      <div class="px-2 py-2 border-b border-border">
+        <span class="text-label text-primary block">냉연 안전 3분</span>
+        <span class="text-caption text-text-sub">안전보건팀 관리자</span>
+      </div>
+      <nav class="flex flex-col gap-2" aria-label="관리자 메뉴" id="nav">
+        <a href="#reports" data-view="reports" class="nav-link min-h-[48px] px-3 rounded-md flex items-center gap-3 text-label transition-colors duration-150">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          아차사고 제보 현황
+        </a>
+        <a href="#cards" data-view="cards" class="nav-link min-h-[48px] px-3 rounded-md flex items-center gap-3 text-label transition-colors duration-150">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="8" x2="17" y2="8"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="7" y1="16" x2="13" y2="16"/></svg>
+          안전 카드 관리
+        </a>
+        <a href="#signs" data-view="signs" class="nav-link min-h-[48px] px-3 rounded-md flex items-center gap-3 text-label transition-colors duration-150">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          작업자 서명 이력
+        </a>
+        <a href="#settings" data-view="settings" class="nav-link min-h-[48px] px-3 rounded-md flex items-center gap-3 text-label transition-colors duration-150">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+          설비·라인 설정
+        </a>
+      </nav>
+    </div>
+    <div class="px-2 pt-4 border-t border-border">
+      <p class="text-caption text-text-sub">박영호 팀장 (냉연안전파트)</p>
+    </div>
+  </aside>
+
+  <!-- 본문 -->
+  <main class="flex-1 p-8 flex flex-col gap-8 min-w-0">
+    <header class="flex items-center justify-between gap-4">
+      <div>
+        <h1 class="text-title" id="page-title">아차사고 제보 및 안전 카드 현황</h1>
+        <p class="text-label text-text-sub mt-1 tabular-nums">기준 일시: <span id="now"></span> · 냉연 2공장 전체</p>
+      </div>
+      <button type="button" id="btn-new-card" class="min-h-[56px] px-6 rounded-md bg-primary text-on-primary hover:bg-primary-pressed flex items-center gap-2 shrink-0 transition-colors duration-150">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span class="text-label">새 안전 카드 만들기</span>
+      </button>
+    </header>
+
+    <!-- 요약 지표 (공통) -->
+    <section class="grid grid-cols-3 gap-4">
+      <div class="bg-surface border border-border rounded-md p-6 flex flex-col gap-1">
+        <span class="text-label text-text-sub">오늘 작업 전 서명 완료</span>
+        <p class="text-display text-on-safe-bg tabular-nums" id="kpi-sign"></p>
+      </div>
+      <div class="bg-surface border border-border rounded-md p-6 flex flex-col gap-1">
+        <span class="text-label text-text-sub">미조치 아차사고 제보</span>
+        <p class="text-display text-danger-text tabular-nums" id="kpi-open"></p>
+      </div>
+      <div class="bg-surface border border-border rounded-md p-6 flex flex-col gap-1">
+        <span class="text-label text-text-sub">운영 중인 안전 카드</span>
+        <p class="text-display tabular-nums" id="kpi-cards"></p>
+      </div>
+    </section>
+
+    <!-- 1. 아차사고 제보 현황 -->
+    <section class="view flex-col bg-surface border border-border rounded-md overflow-hidden" id="view-reports">
+      <div class="px-6 py-4 border-b border-border flex items-center justify-between gap-4 flex-wrap">
+        <h2 class="text-heading">최근 아차사고 제보 목록</h2>
+        <div class="flex items-center gap-2" role="group" aria-label="처리 상태 필터" id="filters">
+          <button type="button" data-filter="전체" class="filter-btn min-h-[40px] px-4 rounded-full border text-label">전체</button>
+          <button type="button" data-filter="접수" class="filter-btn min-h-[40px] px-4 rounded-full border text-label">접수</button>
+          <button type="button" data-filter="조치중" class="filter-btn min-h-[40px] px-4 rounded-full border text-label">조치중</button>
+          <button type="button" data-filter="완료" class="filter-btn min-h-[40px] px-4 rounded-full border text-label">완료</button>
+          <span class="text-caption text-text-sub tabular-nums ml-2" id="report-count"></span>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-bg border-b border-border h-12">
+              <th class="px-6 text-label text-text-sub">접수 일시</th>
+              <th class="px-6 text-label text-text-sub">구역·설비</th>
+              <th class="px-6 text-label text-text-sub">제보 내용</th>
+              <th class="px-6 text-label text-text-sub">제보자</th>
+              <th class="px-6 text-label text-text-sub">처리 상태</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border" id="report-body"></tbody>
+        </table>
+      </div>
+      <p class="px-6 py-3 text-caption text-text-sub border-t border-border">처리 상태 배지를 누르면 접수 → 조치중 → 완료 순으로 바뀝니다.</p>
+    </section>
+
+    <!-- 2. 안전 카드 관리 -->
+    <section class="view flex-col gap-4" id="view-cards">
+      <div class="flex items-center justify-between">
+        <h2 class="text-heading">운영 중인 안전 카드</h2>
+        <span class="text-caption text-text-sub tabular-nums" id="card-count"></span>
+      </div>
+      <div class="grid grid-cols-2 gap-4" id="card-grid"></div>
+    </section>
+
+    <!-- 3. 작업자 서명 이력 -->
+    <section class="view flex-col bg-surface border border-border rounded-md overflow-hidden" id="view-signs">
+      <div class="px-6 py-4 border-b border-border flex items-center justify-between">
+        <h2 class="text-heading">오늘 작업 전 서명 현황</h2>
+        <span class="text-caption text-text-sub">미서명자는 위에 먼저 표시됩니다</span>
+      </div>
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-bg border-b border-border h-12">
+            <th class="px-6 text-label text-text-sub">작업자</th>
+            <th class="px-6 text-label text-text-sub">라인</th>
+            <th class="px-6 text-label text-text-sub">확인한 안전 카드</th>
+            <th class="px-6 text-label text-text-sub">서명 시각</th>
+            <th class="px-6 text-label text-text-sub">상태</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-border" id="sign-body"></tbody>
+      </table>
+    </section>
+
+    <!-- 4. 설비·라인 설정 -->
+    <section class="view flex-col bg-surface border border-border rounded-md overflow-hidden" id="view-settings">
+      <div class="px-6 py-4 border-b border-border">
+        <h2 class="text-heading">설비·라인 목록</h2>
+      </div>
+      <ul class="divide-y divide-border" id="line-list"></ul>
+    </section>
+  </main>
+</div>
+
+<!-- 새 안전 카드 대화상자 -->
+<dialog id="card-dialog" class="rounded-lg p-0 w-[560px] max-w-[90vw] border border-border">
+  <form method="dialog" id="card-form" class="flex flex-col">
+    <div class="px-6 py-4 border-b border-border">
+      <h2 class="text-heading">새 안전 카드 만들기</h2>
+    </div>
+    <div class="p-6 flex flex-col gap-4">
+      <label class="flex flex-col gap-2">
+        <span class="text-label">카드 제목</span>
+        <input name="title" required class="min-h-[48px] rounded-md border-border text-body" placeholder="예: 압연기 롤 교체 전 LOTO 확인">
+      </label>
+      <label class="flex flex-col gap-2">
+        <span class="text-label">적용 라인</span>
+        <select name="line" class="min-h-[48px] rounded-md border-border text-body" id="line-select"></select>
+      </label>
+      <label class="flex flex-col gap-2">
+        <span class="text-label">구분</span>
+        <select name="type" class="min-h-[48px] rounded-md border-border text-body">
+          <option value="필수">필수 (작업 전 서명 필요)</option>
+          <option value="주의">주의</option>
+          <option value="금지">금지</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-2">
+        <span class="text-label">확인 항목 (한 줄에 하나)</span>
+        <textarea name="items" rows="3" class="rounded-md border-border text-body" placeholder="전원 차단 확인&#10;잠금장치 체결&#10;잔압 제거"></textarea>
+      </label>
+    </div>
+    <div class="px-6 py-4 border-t border-border flex justify-end gap-2">
+      <button type="button" id="btn-cancel" class="min-h-[48px] px-5 rounded-md border border-border text-label hover:bg-bg">취소</button>
+      <button type="submit" value="ok" class="min-h-[48px] px-5 rounded-md bg-primary text-on-primary text-label hover:bg-primary-pressed">카드 등록</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 알림 -->
+<div id="toast" role="status" aria-live="polite" class="fixed bottom-6 left-1/2 -translate-x-1/2 px-5 py-3 rounded-md bg-primary text-on-primary text-label opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+<script>
+  // ---------- 데이터 ----------
+  const LINES = ['냉연 1압연라인', '냉연 2압연라인', '산세·세척 구역', '코일 포장·출하장'];
+
+  const state = {
+    view: 'reports',
+    filter: '전체',
+    reports: [
+      { at: '2026-12-08 16:40', line: '냉연 1압연라인', text: '측면 방호울 고정 볼트 2개 풀림', by: '김철수', status: '접수' },
+      { at: '2026-12-07 14:20', line: '냉연 1압연라인', text: '통로 바닥 오일 누유 미끄럼 위험', by: '김철수', status: '조치중' },
+      { at: '2026-12-06 10:05', line: '산세·세척 구역', text: '세척조 배기 팬 소음 증가 및 진동', by: '이민호', status: '조치중' },
+      { at: '2026-12-04 15:30', line: '냉연 2압연라인', text: 'LOTO 잠금함 라벨 훼손으로 교체 필요', by: '박성훈', status: '완료' },
+      { at: '2026-12-03 09:10', line: '코일 포장·출하장', text: '출하장 상부 LED 조명 1개 깜빡임', by: '김철수', status: '완료' },
+    ],
+    cards: [
+      { title: '롤 교체 전 LOTO 확인', line: '냉연 1압연라인', type: '필수', items: ['주전원 차단', '잠금장치 체결', '잔압 제거 확인'] },
+      { title: '방호울 개방 시 운전 정지', line: '냉연 1압연라인', type: '금지', items: ['운전 중 방호울 개방 금지', '인터록 우회 금지'] },
+      { title: '산세조 접근 시 보호구 착용', line: '산세·세척 구역', type: '필수', items: ['내산 장갑', '보안면', '내산 앞치마'] },
+      { title: '바닥 오일 누유 구역 통행 주의', line: '냉연 2압연라인', type: '주의', items: ['미끄럼 방지화 착용', '우회 통로 이용'] },
+      { title: '크레인 코일 인양 하부 출입 금지', line: '코일 포장·출하장', type: '금지', items: ['인양물 하부 출입 금지', '신호수 지시 준수'] },
+      { title: '코일 결속 밴드 절단 시 비산 주의', line: '코일 포장·출하장', type: '주의', items: ['측면에서 절단', '보안경 착용'] },
+    ],
+    extraCardCount: 12, // 화면에 다 보여주지 않는 기존 카드 수 (디자인의 18종 기준)
+    workers: [
+      { name: '김철수', line: '냉연 1압연라인', card: '롤 교체 전 LOTO 확인', at: '07:42' },
+      { name: '이민호', line: '산세·세척 구역', card: '산세조 접근 시 보호구 착용', at: '07:45' },
+      { name: '박성훈', line: '냉연 2압연라인', card: '바닥 오일 누유 구역 통행 주의', at: '07:50' },
+      { name: '정우진', line: '냉연 1압연라인', card: '방호울 개방 시 운전 정지', at: null },
+      { name: '최동현', line: '코일 포장·출하장', card: '크레인 코일 인양 하부 출입 금지', at: '07:38' },
+      { name: '한상우', line: '코일 포장·출하장', card: '코일 결속 밴드 절단 시 비산 주의', at: null },
+    ],
+    totalWorkers: 44, signedOthers: 38, // 표에 나오지 않는 나머지 작업자 (디자인의 42/44 기준)
+  };
+
+  const STATUS_STYLE = {
+    '접수': 'bg-disabled text-on-disabled',
+    '조치중': 'bg-caution text-on-caution',
+    '완료': 'bg-safe text-on-safe',
+  };
+  const NEXT_STATUS = { '접수': '조치중', '조치중': '완료', '완료': '접수' };
+  const TYPE_STYLE = {
+    '필수': 'bg-mandatory text-on-mandatory',
+    '주의': 'bg-caution text-on-caution',
+    '금지': 'bg-danger text-on-danger',
+  };
+  const TITLES = {
+    reports: '아차사고 제보 및 안전 카드 현황',
+    cards: '안전 카드 관리',
+    signs: '작업자 서명 이력',
+    settings: '설비·라인 설정',
+  };
+
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ---------- 렌더 ----------
+  function renderKpi() {
+    const signed = state.signedOthers + state.workers.filter((w) => w.at).length;
+    $('#kpi-sign').textContent = `${signed} / ${state.totalWorkers}명`;
+    $('#kpi-open').textContent = `${state.reports.filter((r) => r.status !== '완료').length}건`;
+    $('#kpi-cards').textContent = `${state.cards.length + state.extraCardCount}종`;
+  }
+
+  function renderNav() {
+    document.querySelectorAll('.nav-link').forEach((a) => {
+      const on = a.dataset.view === state.view;
+      a.className = 'nav-link min-h-[48px] px-3 rounded-md flex items-center gap-3 text-label transition-colors duration-150 ' +
+        (on ? 'bg-primary text-on-primary' : 'text-text hover:bg-bg');
+      a.querySelector('svg').classList.toggle('text-text-sub', !on);
+      on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+    });
+    document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + state.view));
+    $('#page-title').textContent = TITLES[state.view];
+  }
+
+  function renderReports() {
+    document.querySelectorAll('.filter-btn').forEach((b) => {
+      const on = b.dataset.filter === state.filter;
+      b.className = 'filter-btn min-h-[40px] px-4 rounded-full border text-label transition-colors duration-150 ' +
+        (on ? 'bg-primary text-on-primary border-primary' : 'bg-surface text-text border-border hover:bg-bg');
+      b.setAttribute('aria-pressed', on);
+    });
+    const rows = state.reports
+      .map((r, i) => ({ ...r, i }))
+      .filter((r) => state.filter === '전체' || r.status === state.filter);
+    $('#report-count').textContent = `총 ${rows.length}건`;
+    $('#report-body').innerHTML = rows.length ? rows.map((r) => `
+      <tr class="h-12 hover:bg-bg">
+        <td class="px-6 py-3 text-caption text-text-sub tabular-nums whitespace-nowrap">${esc(r.at)}</td>
+        <td class="px-6 py-3 text-label whitespace-nowrap">${esc(r.line)}</td>
+        <td class="px-6 py-3 text-label">${esc(r.text)}</td>
+        <td class="px-6 py-3 text-label text-text-sub whitespace-nowrap">${esc(r.by)}</td>
+        <td class="px-6 py-3">
+          <button type="button" data-idx="${r.i}" class="status-btn inline-flex items-center px-3 py-1 rounded-full text-label whitespace-nowrap ${STATUS_STYLE[r.status]}"
+            aria-label="처리 상태 ${r.status}, 눌러서 ${NEXT_STATUS[r.status]}(으)로 변경">${r.status}</button>
+        </td>
+      </tr>`).join('')
+      : `<tr><td colspan="5" class="px-6 py-8 text-center text-label text-text-sub">해당 상태의 제보가 없습니다.</td></tr>`;
+  }
+
+  function renderCards() {
+    $('#card-count').textContent = `화면 표시 ${state.cards.length}종 · 전체 ${state.cards.length + state.extraCardCount}종`;
+    $('#card-grid').innerHTML = state.cards.map((c) => `
+      <article class="bg-surface border border-border rounded-md p-6 flex flex-col gap-3">
+        <div class="flex items-center gap-2">
+          <span class="px-3 py-1 rounded-full text-label ${TYPE_STYLE[c.type]}">${esc(c.type)}</span>
+          <span class="text-caption text-text-sub">${esc(c.line)}</span>
+        </div>
+        <h3 class="text-heading">${esc(c.title)}</h3>
+        <ul class="flex flex-col gap-1">
+          ${c.items.map((it) => `<li class="text-body flex gap-2"><span aria-hidden="true" class="text-text-sub">✓</span>${esc(it)}</li>`).join('')}
+        </ul>
+      </article>`).join('');
+  }
+
+  function renderSigns() {
+    const sorted = [...state.workers].sort((a, b) => (a.at ? 1 : 0) - (b.at ? 1 : 0));
+    $('#sign-body').innerHTML = sorted.map((w) => `
+      <tr class="h-12 ${w.at ? '' : 'bg-danger-bg'}">
+        <td class="px-6 py-3 text-label">${esc(w.name)}</td>
+        <td class="px-6 py-3 text-label text-text-sub">${esc(w.line)}</td>
+        <td class="px-6 py-3 text-label">${esc(w.card)}</td>
+        <td class="px-6 py-3 text-caption text-text-sub tabular-nums">${w.at ? '2026-12-08 ' + w.at : '—'}</td>
+        <td class="px-6 py-3">
+          ${w.at
+            ? '<span class="inline-flex px-3 py-1 rounded-full text-label bg-safe-bg text-on-safe-bg">서명 완료</span>'
+            : '<span class="inline-flex px-3 py-1 rounded-full text-label bg-danger text-on-danger">미서명</span>'}
+        </td>
+      </tr>`).join('');
+  }
+
+  function renderSettings() {
+    $('#line-list').innerHTML = LINES.map((l) => {
+      const cards = state.cards.filter((c) => c.line === l).length;
+      const open = state.reports.filter((r) => r.line === l && r.status !== '완료').length;
+      return `
+      <li class="px-6 py-4 flex items-center justify-between min-h-[64px]">
+        <span class="text-label">${esc(l)}</span>
+        <span class="text-caption text-text-sub tabular-nums">안전 카드 ${cards}종 · 미조치 제보 ${open}건</span>
+      </li>`;
+    }).join('');
+    $('#line-select').innerHTML = LINES.map((l) => `<option>${esc(l)}</option>`).join('');
+  }
+
+  function render() {
+    renderKpi(); renderNav(); renderReports(); renderCards(); renderSigns(); renderSettings();
+  }
+
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.remove('opacity-0');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.add('opacity-0'), 2200);
+  }
+
+  // ---------- 이벤트 ----------
+  function goView() {
+    const v = location.hash.slice(1);
+    state.view = TITLES[v] ? v : 'reports';
+    renderNav();
+  }
+  window.addEventListener('hashchange', goView);
+
+  $('#filters').addEventListener('click', (e) => {
+    const b = e.target.closest('.filter-btn');
+    if (!b) return;
+    state.filter = b.dataset.filter;
+    renderReports();
+  });
+
+  $('#report-body').addEventListener('click', (e) => {
+    const b = e.target.closest('.status-btn');
+    if (!b) return;
+    const r = state.reports[+b.dataset.idx];
+    r.status = NEXT_STATUS[r.status];
+    renderReports(); renderKpi(); renderSettings();
+    toast(`"${r.text}" → ${r.status}`);
+  });
+
+  const dlg = $('#card-dialog');
+  $('#btn-new-card').addEventListener('click', () => { $('#card-form').reset(); dlg.showModal(); });
+  $('#btn-cancel').addEventListener('click', () => dlg.close());
+  $('#card-form').addEventListener('submit', (e) => {
+    const f = new FormData(e.target);
+    const title = f.get('title').trim();
+    if (!title) { e.preventDefault(); return; }
+    state.cards.unshift({
+      title, line: f.get('line'), type: f.get('type'),
+      items: f.get('items').split('\n').map((s) => s.trim()).filter(Boolean),
+    });
+    render();
+    location.hash = 'cards';
+    toast(`안전 카드 "${title}" 등록됨`);
+  });
+
+  // ---------- 시작 ----------
+  $('#now').textContent = '2026-12-08 17:15';
+  render();
+  goView();
+</script>
+</body>
+</html>

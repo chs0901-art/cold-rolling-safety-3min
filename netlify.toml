@@ -1,0 +1,31 @@
+# Netlify — GitHub 저장소를 연결하면 이 설정으로 "체험판"을 게시한다.
+# 빌드 과정 없이 deploy/netlify 폴더를 그대로 올린다.
+# 내용을 바꾸면 `node demo/build-netlify.mjs` 로 폴더를 다시 만든 뒤 커밋·푸시한다.
+# (실제 운영용 Next.js 앱은 DB·서버가 필요해 Netlify 정적 게시로는 동작하지 않는다. README 5절 참고)
+
+# base 를 deploy/netlify 로 두어, 저장소 맨 위의 Next.js package.json 을 설치·빌드하지 않게 한다.
+# (base 폴더 안의 netlify.toml 에도 같은 헤더가 들어 있다)
+[build]
+  base = "deploy/netlify"
+  publish = "."
+  command = ""
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    X-Robots-Tag = "noindex, nofollow"
+    Content-Security-Policy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/icons/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"

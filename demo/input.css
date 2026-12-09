@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+body { @apply bg-bg text-text font-sans text-body; word-break: keep-all; overflow-wrap: break-word; }
+:focus-visible { outline: 3px solid #1565c0; outline-offset: 2px; }
+input, select, button, textarea { font-size: 1.125rem; }
+
+@layer components {
+  .btn-primary { @apply min-h-touch w-full rounded-md bg-primary px-5 text-label text-white active:bg-primary-pressed disabled:bg-disabled disabled:text-text-sub; }
+  .btn-secondary { @apply min-h-touch w-full rounded-md border-2 border-primary bg-surface px-5 text-label text-primary active:bg-bg; }
+  .field { @apply min-h-touch w-full rounded-md border-2 border-border bg-surface px-4 text-body text-text focus:border-primary focus:outline-none; }
+  .field-label { @apply mb-2 block text-label; }
+  .card { @apply rounded-md border border-border-soft bg-surface; }
+  .th { @apply h-12 whitespace-nowrap border-b-2 border-border-soft px-3 text-caption font-bold text-text-sub; }
+  .td { @apply h-12 border-b border-border-soft px-3 py-2 align-middle; }
+  .sbtn { @apply inline-flex min-h-11 items-center justify-center rounded-md border-2 border-primary bg-surface px-3 text-caption font-bold text-primary hover:bg-bg disabled:opacity-50; }
+  .spbtn { @apply inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-4 text-caption font-bold text-white disabled:bg-disabled disabled:text-text-sub; }
+  .dbtn { @apply inline-flex min-h-11 items-center justify-center rounded-md border-2 border-danger bg-surface px-3 text-caption font-bold text-danger-text hover:bg-danger-bg; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+  .label-a6 { width: 105mm; height: 148mm; break-inside: avoid; page-break-inside: avoid; }
+}

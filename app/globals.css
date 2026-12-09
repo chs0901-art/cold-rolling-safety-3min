@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  @apply bg-bg text-text font-sans text-body;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+:focus-visible {
+  outline: 3px solid #1565c0;
+  outline-offset: 2px;
+}
+input,
+select,
+button {
+  font-size: 1.125rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply min-h-touch w-full rounded-md bg-primary px-5 text-label text-white active:bg-primary-pressed disabled:bg-disabled disabled:text-text-sub;
+  }
+  .btn-secondary {
+    @apply min-h-touch w-full rounded-md border-2 border-primary bg-surface px-5 text-label text-primary active:bg-bg;
+  }
+  .field {
+    @apply min-h-touch w-full rounded-md border-2 border-border bg-surface px-4 text-body text-text focus:border-primary focus:outline-none;
+  }
+  .field-label {
+    @apply mb-2 block text-label;
+  }
+  .card {
+    @apply rounded-md border border-border-soft bg-surface;
+  }
+}

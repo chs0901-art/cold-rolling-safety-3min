@@ -1,0 +1,202 @@
+// 냉연 안전 3분 — 데이터 모델 (테이블 7개)
+//
+// PostgreSQL 전환 메모
+//  - datasource provider 를 "postgresql" 로, DATABASE_URL 을 Postgres 주소로 바꾼다.
+//  - 상태·역할 값은 SQLite 호환을 위해 String 으로 두었다. 허용 값은 lib/types.ts 에서 관리한다.
+//    Postgres 로 옮길 때 enum 으로 바꿔도 앱 코드는 그대로 쓸 수 있다.
+//  - JSON 배열 필드는 String(JSON 문자열)이다. Postgres 에서는 Json 타입으로 바꿀 수 있다.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  employeeNo   String?   @unique // 사번. 협력사 작업자는 null
+  name         String
+  dept         String // 공정 (예: 산세)
+  team         String? // 조 (예: A조)
+  company      String? // 협력사명. 직영은 null
+  phoneLast4   String? // 휴대폰 뒷자리 4자리 (협력사 로그인에 사용)
+  role         String    @default("WORKER") // WORKER | SUPERVISOR | SAFETY_ADMIN
+  pinHash      String // bcrypt 해시
+  consentAt    DateTime? // 개인정보 동의 일시. null 이면 최초 로그인 전
+  status       String    @default("ACTIVE") // ACTIVE | LOCKED | INACTIVE
+  pinFailCount Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  checkLogs     CheckLog[]
+  reports       Report[]
+  cardFeedbacks CardFeedback[]
+  cardComments  CardComment[]
+
+  @@index([company, name, phoneLast4])
+  @@index([dept, team])
+}
+
+model Task {
+  id        String  @id @default(cuid())
+  name      String
+  process   String // 공정
+  equipment String // 설비
+  riskLevel String // HIGH | MID | LOW
+  qrToken   String  @unique // 추측 불가한 랜덤 문자열 (QR 주소에 사용)
+  published Boolean @default(false)
+
+  cards     SafetyCard[]
+  quizzes   Quiz[]
+  cases     Case[]
+  checkLogs CheckLog[]
+  feedbacks CardFeedback[]
+
+  @@index([process])
+}
+
+// 작업당 게시(APPROVED) 버전은 1개만 유효하다.
+// SQLite/Prisma 스키마로는 "status=APPROVED 인 행이 작업당 1개" 조건을 걸 수 없으므로
+// 승인 처리(3단계)에서 트랜잭션으로 이전 APPROVED 버전을 내리고 새 버전을 올린다.
+model SafetyCard {
+  id         String    @id @default(cuid())
+  taskId     String
+  version    Int
+  keyRisks   String // JSON 문자열 배열, 정확히 3개
+  ppe        String // JSON 문자열 배열 (보호구)
+  preActions String // JSON 문자열 배열 (작업 전 조치, 예: LOTO)
+  steps      String // JSON 배열 [{ photoUrl, text }], 5~8개
+  prohibited String // JSON 문자열 배열 (금지 행동)
+  status     String    @default("DRAFT") // DRAFT | REVIEW | APPROVED | ARCHIVED(이전 게시본, 수정 불가)
+  approvedBy String? // 승인자 User.id
+  revisedAt  DateTime  @default(now())
+
+  task     Task          @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  comments CardComment[]
+
+  @@unique([taskId, version])
+  @@index([taskId, status])
+}
+
+model Quiz {
+  id          String @id @default(cuid())
+  taskId      String
+  question    String
+  options     String // JSON 문자열 배열, 3개
+  answerIndex Int // 0부터 시작
+  explanation String
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId])
+}
+
+// 사고사례 — 개인을 특정할 수 있는 이름·사번 필드는 두지 않는다.
+model Case {
+  id         String   @id @default(cuid())
+  taskId     String
+  occurredAt DateTime
+  type       String // 끼임 | 충돌 | 추락 | 화상 | 약품 | 기타
+  what       String // 경위
+  cause      String // 원인
+  action     String // 대책
+  photoUrl   String?
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId])
+}
+
+model CheckLog {
+  id              String   @id @default(cuid())
+  userId          String
+  taskId          String
+  cardVersion     Int
+  checkedAt       DateTime @default(now())
+  firstTryCorrect Boolean
+  device          String? // User-Agent 요약 등
+  clientId        String?  @unique // 3단계: 오프라인 대기열 전송 시 기기가 만든 고유 ID (중복 전송 방지)
+
+  user User @relation(fields: [userId], references: [id])
+  task Task @relation(fields: [taskId], references: [id])
+
+  @@index([userId, checkedAt])
+  @@index([taskId, checkedAt])
+}
+
+// 2단계 추가: 안전카드 화면의 "내용이 현장과 다릅니다" 의견
+// Report 와 분리한 이유
+//  - 특정 작업의 특정 카드 버전(taskId, cardVersion)에 묶여야 하는데 Report 에는 그 필드가 없다
+//  - 처리 주체가 다르다 (제보=현장 설비 조치, 카드 의견=카드 작성·개정 담당)
+//  - 제보는 익명이 가능하지만, 카드 의견은 되물어볼 수 있게 작성자를 남긴다
+model CardFeedback {
+  id          String    @id @default(cuid())
+  taskId      String
+  cardVersion Int
+  userId      String
+  content     String
+  status      String    @default("RECEIVED") // RECEIVED | REFLECTED | DISMISSED
+  createdAt   DateTime  @default(now())
+  handledBy   String?
+  handledAt   DateTime?
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([taskId, status])
+}
+
+model Report {
+  id         String    @id @default(cuid())
+  userId     String? // 익명 제보면 null
+  deviceId   String
+  type       String // HAZARD | NEAR_MISS
+  process    String? // 3단계: 공정 (관리감독자 범위 필터용). location 은 "공정 · 설비" 표시용
+  location   String
+  clientId   String?   @unique // 3단계: 오프라인 대기열 고유 ID (중복 전송 방지)
+  content    String
+  photos     String    @default("[]") // JSON 문자열 배열
+  status     String    @default("RECEIVED") // RECEIVED | IN_PROGRESS | DONE
+  actionNote String?
+  handledBy  String? // 처리자 User.id
+  handledAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([status, createdAt])
+  @@index([process, status])
+}
+
+// 3단계: 관리감독자 검수 의견 (안전카드 특정 버전에 남긴다)
+model CardComment {
+  id        String   @id @default(cuid())
+  cardId    String
+  userId    String
+  content   String
+  createdAt DateTime @default(now())
+
+  card SafetyCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  user User       @relation(fields: [userId], references: [id])
+
+  @@index([cardId, createdAt])
+}
+
+// 3단계: 감사 기록 — 추가만 가능 (마이그레이션의 트리거가 UPDATE/DELETE 를 막는다)
+// 사용자 행이 바뀌어도 기록이 남도록 외래키 없이 actorId 와 이름을 그대로 적는다.
+model AuditLog {
+  id         String   @id @default(cuid())
+  at         DateTime @default(now())
+  actorId    String? // 행동한 사람 (시스템이면 null)
+  actorName  String?
+  action     String // 예: check.sign, card.approve, user.role
+  targetType String // 예: CheckLog, SafetyCard, User
+  targetId   String?
+  detail     String   @default("{}") // JSON
+
+  @@index([at])
+  @@index([targetType, targetId])
+}

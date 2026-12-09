@@ -1,0 +1,18 @@
+node_modules
+.next
+.env
+prisma/*.db
+prisma/*.db-journal
+next-env.d.ts
+*.tsbuildinfo
+storage/
+test-results/
+playwright-report/
+
+.env.local
+.env.*.local
+
+# 체험판·Netlify 묶음 (node demo/build-netlify.mjs 로 다시 만듦)
+# deploy/netlify 는 Netlify 가 GitHub 에서 바로 게시하므로 저장소에 포함한다
+/*.zip
+/냉연안전3분_netlify/
